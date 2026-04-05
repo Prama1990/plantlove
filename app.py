@@ -268,7 +268,7 @@ async def save_settings(
     notifications_enabled: str = Form("false"),
     notification_hour: str = Form("8"),
     notification_minute: str = Form("0"),
-    anthropic_api_key: str = Form("")
+    gemini_api_key: str = Form("")
 ):
     database.set_setting("smtp_host", smtp_host)
     database.set_setting("smtp_port", smtp_port)
@@ -279,9 +279,9 @@ async def save_settings(
     database.set_setting("notifications_enabled", notifications_enabled)
     database.set_setting("notification_hour", notification_hour)
     database.set_setting("notification_minute", notification_minute)
-    if anthropic_api_key:
-        database.set_setting("anthropic_api_key", anthropic_api_key)
-        config.ANTHROPIC_API_KEY = anthropic_api_key
+    if gemini_api_key:
+        database.set_setting("gemini_api_key", gemini_api_key)
+        config.GEMINI_API_KEY = gemini_api_key
 
     # Restart scheduler with new time
     scheduler.stop_scheduler()
