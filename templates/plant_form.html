@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}{% if plant %}Edit {{ plant.name }}{% else %}Add New Plant{% endif %} - PlantLove{% endblock %}
+
+{% block content %}
+<h1>{% if plant %}Edit {{ plant.name }}{% else %}Add New Plant{% endif %}</h1>
+
+<form method="post" action="{% if plant %}/plants/{{ plant.id }}/edit{% else %}/plants{% endif %}">
+    <label for="name">Plant Name *
+        <input type="text" id="name" name="name" value="{{ plant.name if plant else '' }}" placeholder="e.g., Kitchen Monstera" required>
+    </label>
+
+    <label for="species">Species
+        <input type="text" id="species" name="species" value="{{ plant.species if plant else '' }}" placeholder="e.g., Monstera deliciosa">
+    </label>
+
+    <label for="location">Location
+        <input type="text" id="location" name="location" value="{{ plant.location if plant else '' }}" placeholder="e.g., Living room windowsill">
+    </label>
+
+    <label for="notes">Notes
+        <textarea id="notes" name="notes" rows="3" placeholder="Any special care notes...">{{ plant.notes if plant else '' }}</textarea>
+    </label>
+
+    <div class="grid">
+        <button type="submit">{% if plant %}Save Changes{% else %}Add Plant{% endif %}</button>
+        <a href="{% if plant %}/plants/{{ plant.id }}{% else %}/plants{% endif %}" role="button" class="secondary outline">Cancel</a>
+    </div>
+</form>
+
+{% if plant %}
+<hr>
+<details>
+    <summary role="button" class="outline secondary">Delete this plant</summary>
+    <p>This will permanently delete <strong>{{ plant.name }}</strong> and all its photos, analysis history, and care schedules.</p>
+    <form method="post" action="/plants/{{ plant.id }}/delete">
+        <button type="submit" class="delete-btn">Yes, Delete {{ plant.name }}</button>
+    </form>
+</details>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}My Plants - PlantLove{% endblock %}
+
+{% block content %}
+<div class="plants-header">
+    <h1>My Plants ({{ plants|length }})</h1>
+    <a href="/plants/new" role="button">+ Add Plant</a>
+</div>
+
+{% if not plants %}
+<article style="text-align: center; padding: 3rem;">
+    <h2>No plants yet!</h2>
+    <p>Add your first plant to get started with personalized care routines.</p>
+    <a href="/plants/new" role="button">Add Your First Plant</a>
+</article>
+{% endif %}
+
+<div class="plant-grid">
+    {% for plant in plants %}
+    <article class="plant-card" onclick="window.location='/plants/{{ plant.id }}'">
+        <div class="plant-photo">
+            {% if plant.latest_photo %}
+            <img src="/uploads/{{ plant.latest_photo }}" alt="{{ plant.name }}" loading="lazy">
+            {% else %}
+            <div class="no-photo">&#127807;</div>
+            {% endif %}
+        </div>
+        <div class="plant-info">
+            <h3>{{ plant.name }}</h3>
+            {% if plant.species %}<small class="species">{{ plant.species }}</small>{% endif %}
+            {% if plant.location %}<small class="location">{{ plant.location }}</small>{% endif %}
+            {% if plant.latest_health_score is not none %}
+            <div class="health-badge score-{{ plant.latest_health_score }}">
+                Health: {{ plant.latest_health_score }}/10
+            </div>
+            {% endif %}
+        </div>
+    </article>
+    {% endfor %}
+</div>
+{% endblock %}

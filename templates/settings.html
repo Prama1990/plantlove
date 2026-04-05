@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Settings - PlantLove{% endblock %}
+
+{% block content %}
+<h1>Settings</h1>
+
+{% if message %}
+<article class="message">
+    {{ message }}
+</article>
+{% endif %}
+
+<form method="post" action="/settings">
+    <h2>API Configuration</h2>
+    <label for="anthropic_api_key">Anthropic API Key
+        <input type="password" id="anthropic_api_key" name="anthropic_api_key"
+               placeholder="sk-ant-xxxxx (leave blank to keep current)"
+               value="">
+        <small>Required for AI plant health analysis. Get your key at <a href="https://console.anthropic.com/" target="_blank">console.anthropic.com</a></small>
+    </label>
+
+    <hr>
+
+    <h2>Email Notifications</h2>
+
+    <fieldset>
+        <label>
+            <input type="checkbox" name="notifications_enabled" value="true"
+                   {% if settings.get('notifications_enabled') == 'true' %}checked{% endif %}>
+            Enable daily email notifications
+        </label>
+    </fieldset>
+
+    <div class="grid">
+        <label for="notification_email">Notification Email
+            <input type="email" id="notification_email" name="notification_email"
+                   value="{{ settings.get('notification_email', '') }}"
+                   placeholder="you@example.com">
+        </label>
+        <label>Send At
+            <div class="grid">
+                <input type="number" name="notification_hour" min="0" max="23"
+                       value="{{ settings.get('notification_hour', '8') }}" placeholder="Hour (0-23)">
+                <input type="number" name="notification_minute" min="0" max="59"
+                       value="{{ settings.get('notification_minute', '0') }}" placeholder="Minute (0-59)">
+            </div>
+        </label>
+    </div>
+
+    <h3>SMTP Settings</h3>
+    <div class="grid">
+        <label for="smtp_host">SMTP Host
+            <input type="text" id="smtp_host" name="smtp_host"
+                   value="{{ settings.get('smtp_host', '') }}"
+                   placeholder="smtp.gmail.com">
+        </label>
+        <label for="smtp_port">SMTP Port
+            <input type="number" id="smtp_port" name="smtp_port"
+                   value="{{ settings.get('smtp_port', '587') }}"
+                   placeholder="587">
+        </label>
+    </div>
+    <div class="grid">
+        <label for="smtp_user">SMTP Username
+            <input type="email" id="smtp_user" name="smtp_user"
+                   value="{{ settings.get('smtp_user', '') }}"
+                   placeholder="you@gmail.com">
+        </label>
+        <label for="smtp_pass">SMTP Password
+            <input type="password" id="smtp_pass" name="smtp_pass"
+                   placeholder="Leave blank to keep current"
+                   value="">
+            <small>For Gmail, use an <a href="https://support.google.com/accounts/answer/185833" target="_blank">App Password</a></small>
+        </label>
+    </div>
+
+    <button type="submit">Save Settings</button>
+</form>
+
+<form method="post" action="/settings/test-email" style="margin-top: 1rem;">
+    <button type="submit" class="outline">Send Test Email</button>
+</form>
+{% endblock %}

@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - PlantLove{% endblock %}
+
+{% block content %}
+<h1>Today's Plant Care</h1>
+<p>{{ today }}</p>
+
+{% if not overdue and not due_today and not upcoming %}
+<article style="text-align: center; padding: 3rem;">
+    <h2>All caught up!</h2>
+    <p>No plant care tasks due this week.</p>
+    <a href="/plants" role="button">View My Plants</a>
+</article>
+{% endif %}
+
+{% if overdue %}
+<section>
+    <h2 class="overdue-header">Overdue ({{ overdue|length }})</h2>
+    <div class="task-grid">
+        {% for task in overdue %}
+        <article class="task-card overdue">
+            <header>
+                <strong>{{ task.plant_name }}</strong>
+            </header>
+            <p class="task-type">{{ task.task_type | capitalize }}</p>
+            <p class="task-due">Due: {{ task.next_due_at[:10] }}</p>
+            {% if task.notes %}<small>{{ task.notes }}</small>{% endif %}
+            <footer>
+                <form method="post" action="/schedules/{{ task.id }}/done" style="display:inline">
+                    <input type="hidden" name="redirect_to" value="/">
+                    <button type="submit" class="done-btn">Done</button>
+                </form>
+                <a href="/plants/{{ task.plant_id }}" class="secondary" role="button" class="outline">View</a>
+            </footer>
+        </article>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+{% if due_today %}
+<section>
+    <h2 class="today-header">Due Today ({{ due_today|length }})</h2>
+    <div class="task-grid">
+        {% for task in due_today %}
+        <article class="task-card today">
+            <header>
+                <strong>{{ task.plant_name }}</strong>
+            </header>
+            <p class="task-type">{{ task.task_type | capitalize }}</p>
+            {% if task.notes %}<small>{{ task.notes }}</small>{% endif %}
+            <footer>
+                <form method="post" action="/schedules/{{ task.id }}/done" style="display:inline">
+                    <input type="hidden" name="redirect_to" value="/">
+                    <button type="submit" class="done-btn">Done</button>
+                </form>
+                <a href="/plants/{{ task.plant_id }}" role="button" class="secondary outline">View</a>
+            </footer>
+        </article>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+{% if upcoming %}
+<section>
+    <h2 class="upcoming-header">Coming This Week ({{ upcoming|length }})</h2>
+    <div class="task-grid">
+        {% for task in upcoming %}
+        <article class="task-card upcoming">
+            <header>
+                <strong>{{ task.plant_name }}</strong>
+            </header>
+            <p class="task-type">{{ task.task_type | capitalize }}</p>
+            <p class="task-due">Due: {{ task.next_due_at[:10] }}</p>
+            {% if task.notes %}<small>{{ task.notes }}</small>{% endif %}
+            <footer>
+                <form method="post" action="/schedules/{{ task.id }}/done" style="display:inline">
+                    <input type="hidden" name="redirect_to" value="/">
+                    <button type="submit" class="done-btn outline">Done Early</button>
+                </form>
+                <a href="/plants/{{ task.plant_id }}" role="button" class="secondary outline">View</a>
+            </footer>
+        </article>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+{% endblock %}

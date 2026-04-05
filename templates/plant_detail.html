@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% block title %}{{ plant.name }} - PlantLove{% endblock %}
+
+{% block content %}
+<div class="plant-detail-header">
+    <div>
+        <h1>{{ plant.name }}</h1>
+        {% if plant.species %}<p class="species">{{ plant.species }}</p>{% endif %}
+        {% if plant.location %}<p>{{ plant.location }}</p>{% endif %}
+        {% if plant.notes %}<p><em>{{ plant.notes }}</em></p>{% endif %}
+    </div>
+    <a href="/plants/{{ plant.id }}/edit" role="button" class="outline">Edit</a>
+</div>
+
+<!-- Photo Section -->
+<section>
+    <h2>Photos</h2>
+    <form method="post" action="/plants/{{ plant.id }}/photos" enctype="multipart/form-data" class="photo-upload-form">
+        <div class="grid">
+            <input type="file" name="photo" accept="image/*" capture="environment" required>
+            <button type="submit">Upload Photo</button>
+        </div>
+    </form>
+
+    {% if photos %}
+    <div class="photo-grid">
+        {% for photo in photos %}
+        <article class="photo-card">
+            <img src="/uploads/{{ photo.filename }}" alt="Photo of {{ plant.name }}" loading="lazy">
+            <div class="photo-meta">
+                <small>{{ photo.created_at[:10] }}</small>
+                {% if photo.health_score is not none %}
+                <span class="health-badge score-{{ photo.health_score }}">{{ photo.health_score }}/10</span>
+                {% endif %}
+            </div>
+
+            {% if photo.analysis_data %}
+            <details>
+                <summary>View Analysis</summary>
+                <div class="analysis-result">
+                    <p><strong>{{ photo.analysis_data.overall_assessment }}</strong></p>
+
+                    {% if photo.analysis_data.issues %}
+                    <h4>Issues Found:</h4>
+                    <ul>
+                        {% for issue in photo.analysis_data.issues %}
+                        <li>{{ issue }}</li>
+                        {% endfor %}
+                    </ul>
+                    {% endif %}
+
+                    {% if photo.analysis_data.recommendations %}
+                    <h4>Recommendations:</h4>
+                    <ul>
+                        {% for rec in photo.analysis_data.recommendations %}
+                        <li>{{ rec }}</li>
+                        {% endfor %}
+                    </ul>
+                    {% endif %}
+
+                    {% if photo.analysis_data.suggested_schedules %}
+                    <h4>Suggested Care Schedule:</h4>
+                    <ul>
+                        {% for sched in photo.analysis_data.suggested_schedules %}
+                        <li>{{ sched.task_type | capitalize }} every {{ sched.interval_days }} days</li>
+                        {% endfor %}
+                    </ul>
+                    {% endif %}
+                </div>
+            </details>
+            {% else %}
+            <form method="post" action="/plants/{{ plant.id }}/photos/{{ photo.id }}/analyze">
+                <button type="submit" class="outline analyze-btn">Analyze Health</button>
+            </form>
+            {% endif %}
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p>No photos yet. Take a photo of your plant to get started!</p>
+    {% endif %}
+</section>
+
+<!-- Care Schedule Section -->
+<section>
+    <h2>Care Schedule</h2>
+
+    {% if schedules %}
+    <div class="schedule-list">
+        {% for sched in schedules %}
+        <article class="schedule-card {% if sched.next_due_at[:10] < today %}overdue{% elif sched.next_due_at[:10] == today %}today{% endif %}">
+            <div class="schedule-info">
+                <strong>{{ sched.task_type | capitalize }}</strong>
+                <span>Every {{ sched.interval_days }} day{{ 's' if sched.interval_days != 1 }}</span>
+                <small>
+                    Next due: {{ sched.next_due_at[:10] }}
+                    {% if sched.last_done_at %} - Last done: {{ sched.last_done_at[:10] }}{% endif %}
+                </small>
+                {% if sched.notes %}<small>{{ sched.notes }}</small>{% endif %}
+            </div>
+            <div class="schedule-actions">
+                <form method="post" action="/schedules/{{ sched.id }}/done" style="display:inline">
+                    <input type="hidden" name="redirect_to" value="/plants/{{ plant.id }}">
+                    <button type="submit" class="done-btn">Done</button>
+                </form>
+                <form method="post" action="/schedules/{{ sched.id }}/delete" style="display:inline">
+                    <input type="hidden" name="redirect_to" value="/plants/{{ plant.id }}">
+                    <button type="submit" class="outline secondary delete-small-btn">X</button>
+                </form>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p>No care schedule set up yet. Add tasks below or analyze a photo for AI-suggested schedules.</p>
+    {% endif %}
+
+    <details>
+        <summary role="button" class="outline">+ Add Care Task</summary>
+        <form method="post" action="/plants/{{ plant.id }}/schedules">
+            <div class="grid">
+                <label>Task Type
+                    <select name="task_type" required>
+                        <option value="water">Water</option>
+                        <option value="fertilize">Fertilize</option>
+                        <option value="prune">Prune</option>
+                        <option value="rotate">Rotate</option>
+                        <option value="mist">Mist</option>
+                        <option value="repot">Repot</option>
+                        <option value="clean_leaves">Clean Leaves</option>
+                    </select>
+                </label>
+                <label>Every N Days
+                    <input type="number" name="interval_days" min="1" max="365" value="7" required>
+                </label>
+            </div>
+            <label>Notes (optional)
+                <input type="text" name="notes" placeholder="e.g., Use filtered water">
+            </label>
+            <button type="submit">Add Task</button>
+        </form>
+    </details>
+</section>
+{% endblock %}
