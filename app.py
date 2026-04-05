@@ -8,7 +8,10 @@ from fastapi import FastAPI, Request, UploadFile, File, Form, HTTPException
 from fastapi.responses import HTMLResponse, RedirectResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
-from PIL import Image
+try:
+    from PIL import Image
+except ImportError:
+    Image = None
 
 import config
 import database
@@ -179,13 +182,14 @@ async def upload_photo(plant_id: int, photo: UploadFile = File(...)):
         f.write(content)
 
     # Resize if needed (max 1024px on longest side)
-    try:
-        img = Image.open(filepath)
-        if max(img.size) > 1024:
-            img.thumbnail((1024, 1024), Image.LANCZOS)
-            img.save(filepath, quality=85)
-    except Exception:
-        pass  # If resize fails, keep original
+    if Image:
+        try:
+            img = Image.open(filepath)
+            if max(img.size) > 1024:
+                img.thumbnail((1024, 1024), Image.LANCZOS)
+                img.save(filepath, quality=85)
+        except Exception:
+            pass  # If resize fails, keep original
 
     db_filename = f"{plant_id}/{filename}"
     database.create_photo(plant_id, db_filename)
